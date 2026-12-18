@@ -14,6 +14,9 @@ permissions:
 
 env:
   TX_VERSION: "v1.6.10"
+  # SHA-256 of tx-linux-amd64.tar.gz from the v1.6.10 release
+  # (checksums.txt). Bump together with TX_VERSION.
+  TX_SHA256: "dcc747ae863dd5a232b6a322f78b8621f43cd6032189ee89e979418cc24927f2"
 
 jobs:
   push-source:
@@ -23,8 +26,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Get Transifex Client
+        # Pinned release tarball, checksum-verified. Never pipe an
+        # install script from a moving branch into a shell here: the
+        # next step runs ./tx with TX_TOKEN in its environment, so a
+        # compromised installer could plant a tx that steals the token.
         run: |
-          curl -o- https://raw.githubusercontent.com/transifex/cli/master/install.sh | bash -s -- $TX_VERSION
+          curl -fsSL -o tx.tar.gz "https://github.com/transifex/cli/releases/download/${TX_VERSION}/tx-linux-amd64.tar.gz"
+          echo "${TX_SHA256}  tx.tar.gz" | sha256sum -c -
+          tar -xzf tx.tar.gz tx
+          rm tx.tar.gz
       - name: Update & Push Translation Sources
         env:
           TX_TOKEN: ${{ secrets.TX_TOKEN }}
