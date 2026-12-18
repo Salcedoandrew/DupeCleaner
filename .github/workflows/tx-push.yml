@@ -8,6 +8,10 @@ on:
     paths:
       - locale/*.pot
 
+# Least-privilege GITHUB_TOKEN: nothing here pushes to the repo.
+permissions:
+  contents: read
+
 env:
   TX_VERSION: "v1.6.10"
 
@@ -16,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
       - name: Get Transifex Client
         run: |
           curl -o- https://raw.githubusercontent.com/transifex/cli/master/install.sh | bash -s -- $TX_VERSION

@@ -7,16 +7,22 @@ on:
   pull_request:
     branches: [master]
 
+# Least-privilege GITHUB_TOKEN: nothing here pushes to the repo.
+permissions:
+  contents: read
+
 jobs:
   pre-commit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
       - name: Set up Python 3.12
         uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
         with:
           python-version: "3.12"
-      - uses: pre-commit/action@v3.0.1
+      - uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
   test:
     needs: [pre-commit]
     runs-on: ${{ matrix.os }}
@@ -36,6 +42,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
         with:
@@ -60,6 +68,9 @@ jobs:
   merge-artifacts:
     needs: [test]
     runs-on: ubuntu-latest
+    permissions:
+      actions: write # delete-merged removes the per-version artifacts
+      contents: read
     steps:
       - name: Merge Artifacts
         uses: actions/upload-artifact/merge@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
